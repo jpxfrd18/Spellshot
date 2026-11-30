@@ -85,7 +85,8 @@ public class EnemyFollow : MonoBehaviour
 
     private void Update()
     {
-        if (RespawnManager.Instance.IsPlayerDead || PauseController.Instance.isPaused)
+        if (RespawnManager.Instance == null || PauseController.Instance == null ||
+        RespawnManager.Instance.IsPlayerDead || PauseController.Instance.isPaused)
         {
             return;
         }
@@ -229,13 +230,17 @@ public class EnemyFollow : MonoBehaviour
             Vector3 animationVelocity = attack.animationDelta / Time.deltaTime;
             agent.velocity = animationVelocity + transform.right * 0.001f;
 
-            if (!attack.isAttacking)
+            if (!attack.isAttacking && CheckFacing(playerHorizontal))
             {
                 attack.Attack();
             }
+            else if (!attack.isAttacking)
+            {
+                EnableRotation();   // Failsafe in case rotation was never re-enabled when it should have
+            }
         }
 
-        //Failsafe
+        //Failsafe to ensure enemy can always deaggro
         if ((player.transform.position - root.position).magnitude > deaggroFallback)
         {
             LeaveAggro();
@@ -272,6 +277,12 @@ public class EnemyFollow : MonoBehaviour
         {
             deaggroTimer = deaggroDelay;
         }
+    }
+
+    private bool CheckFacing(Vector3 playerHorizontal)
+    {
+        Vector3 desiredDirection = (playerHorizontal - root.position).normalized;
+        return Vector3.Dot(desiredDirection, root.forward) > 0.99f;
     }
 
     private void Rotate(Vector3 playerHorizontal)
