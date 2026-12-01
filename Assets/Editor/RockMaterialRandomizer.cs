@@ -1,5 +1,5 @@
-using UnityEngine;
 using UnityEditor;
+using UnityEngine;
 
 public class RockMaterialRandomizer
 {
@@ -7,8 +7,8 @@ public class RockMaterialRandomizer
     static void RandomizeRockMaterials()
     {
         // Load your materials (drag them into Resources or use AssetDatabase)
-        Material materialA = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/grey.mat");
-        Material materialB = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Dark Grey.mat");
+        Material materialA = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Colors/grey.mat");
+        Material materialB = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Colors/Dark Grey.mat");
 
         if (materialA == null || materialB == null)
         {

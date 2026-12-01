@@ -181,43 +181,24 @@ public class EnemyFollow : MonoBehaviour
                 agent.updatePosition = true;
                 agent.SetDestination(target);
             }
-            else
+            else if (path.status == NavMeshPathStatus.PathPartial)
             {
-                NavMeshHit edge;
-                if (agent.Raycast(target, out edge))
-                {
-                    if (path.status == NavMeshPathStatus.PathPartial &&
-                        agent.remainingDistance <= agent.stoppingDistance + 0.05f)
-                    {
-                        agent.updateRotation = false;
-                        agent.updatePosition = false;
-                    }
-                    else
-                    {
-                        agent.updateRotation = true;
-                        agent.updatePosition = true;
-                        agent.SetDestination(edge.position);
-                    }
-                }
-                else if (path.status == NavMeshPathStatus.PathPartial)
-                {
-                    if (agent.remainingDistance <= agent.stoppingDistance + 0.05f)
-                    {
-                        agent.updateRotation = false;
-                        agent.updatePosition = false;
-                    }
-                    else
-                    {
-                        agent.updateRotation = true;
-                        agent.updatePosition = true;
-                        agent.SetDestination(path.corners[path.corners.Length - 1]);
-                    }
-                }
-                else
+                if (agent.remainingDistance <= agent.stoppingDistance + 0.05f)
                 {
                     agent.updateRotation = false;
                     agent.updatePosition = false;
                 }
+                else
+                {
+                    agent.updateRotation = true;
+                    agent.updatePosition = true;
+                    agent.SetDestination(path.corners[path.corners.Length - 1]);
+                }
+            }
+            else
+            {
+                agent.updateRotation = false;
+                agent.updatePosition = false;
             }
         }
         else
