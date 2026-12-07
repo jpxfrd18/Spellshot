@@ -154,7 +154,7 @@ public class EnemyFollow : MonoBehaviour
         {
             //Find nearest point on navmesh to player and pathfind to it.
             NavMeshHit hit;
-            NavMesh.SamplePosition(player.transform.position, out hit, 10f, NavMesh.AllAreas);
+            NavMesh.SamplePosition(player.transform.position + Vector3.down * 1f, out hit, 10f, NavMesh.AllAreas);
 
             if (float.IsInfinity(hit.position.x) || float.IsNaN(hit.position.x))
             {

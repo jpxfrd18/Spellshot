@@ -110,7 +110,10 @@ Assets/Scripts/
   VictoryController/
    KillRequirement.cs
    Objective.cs
+   ReachRequirement.cs
+   ReachTrigger.cs
    Requirement.cs
+   VictoryController.cs
   Ground.cs
   Killzone.cs
   KillzoneFallback.cs
@@ -125,7 +128,6 @@ Assets/Scripts/
   Secret.cs
   SecretUnlock.cs
   SpawnPoint.cs
-  VictoryController.cs
  UI/
   ActionRebinder.cs
   GamepadRebinder.cs
