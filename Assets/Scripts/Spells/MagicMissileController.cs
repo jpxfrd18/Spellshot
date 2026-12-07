@@ -1,15 +1,18 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class MagicMissileController : MonoBehaviour
 {
     private GameObject enemy = null;
     private Rigidbody rb;
-    private bool hasSlowed = false;
     private bool hit = false;
+    private float initialSpeed;
 
     [SerializeField] private float turnRate;
-    [SerializeField] private float velocityReduction;
+    [SerializeField] private float minSpeed;
     [SerializeField] private int damage;
+    [SerializeField] private ParticleSystem trail;
+    [SerializeField] private GameObject hitEffectPrefab;
 
     private void Awake()
     {
@@ -22,16 +25,22 @@ public class MagicMissileController : MonoBehaviour
         {
             Vector3 desiredDirection = (enemy.transform.position - transform.position).normalized;
 
+            float angle = Vector3.Angle(rb.linearVelocity, desiredDirection);
+            float turnMultiplier = Mathf.Max(1f, Mathf.Pow(angle / 45f, 3));
+
             Vector3 newDirection = Vector3.RotateTowards(rb.linearVelocity.normalized,
                                                          desiredDirection,
-                                                         turnRate * Time.fixedDeltaTime,
+                                                         turnRate * Time.fixedDeltaTime * turnMultiplier,
                                                          0f);
             newDirection.Normalize();
-
-
-
             rb.linearVelocity = newDirection * rb.linearVelocity.magnitude;
             rb.rotation = Quaternion.LookRotation(newDirection);
+
+
+            rb.linearVelocity = rb.linearVelocity.normalized * initialSpeed;
+            float velocityFactor = Mathf.Pow(1f - (angle / 180f), 3);
+            rb.linearVelocity *= Mathf.Max(minSpeed, velocityFactor);
+
         }
     }
 
@@ -64,7 +73,12 @@ public class MagicMissileController : MonoBehaviour
             }
         }
 
+        trail.transform.parent = null;
+        trail.Stop();
+        Destroy(trail.gameObject, trail.main.startLifetime.constantMax);
         Destroy(gameObject);
+        GameObject effect = Instantiate(hitEffectPrefab, transform.position, Quaternion.identity);
+        SceneManager.MoveGameObjectToScene(effect, gameObject.scene);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -91,11 +105,7 @@ public class MagicMissileController : MonoBehaviour
                 destroyAfterTime.AddTime(3f);
             }
 
-            if (!hasSlowed)
-            {
-                rb.linearVelocity *= velocityReduction;
-                hasSlowed = true;
-            }
+            initialSpeed = rb.linearVelocity.magnitude;
         }
     }
 }
