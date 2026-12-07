@@ -92,6 +92,15 @@ public class CheckGround : MonoBehaviour
             }
         }
 
+        ground.RemoveWhere(collider => collider == null);
+        if (ground.Count == 0 && !forcedGrounding)
+        {
+            isGrounded = false;
+            angle = -1f;
+            groundNormal = Vector3.zero;
+        }
+
+
         if (teleportedCountdown > 0)
         {
             teleportedCountdown--;
@@ -114,8 +123,6 @@ public class CheckGround : MonoBehaviour
 
     }
 
-
-
     private void Penetration(Collider other)
     {
         if (Physics.ComputePenetration(col, col.transform.position, col.transform.rotation,
@@ -132,17 +139,11 @@ public class CheckGround : MonoBehaviour
                 isGrounded = true;
                 lastGroundedPosition = col.transform.TransformPoint(col.center) + Vector3.up * 1f;
 
-                if (!ground.Contains(other))
-                {
-                    ground.Add(other);
-                }
+                ground.Add(other);
             }
             else
             {
-                if (ground.Contains(other))
-                {
-                    ground.Remove(other);
-                }
+                ground.Remove(other);
             }
         }
     }
@@ -171,7 +172,7 @@ public class CheckGround : MonoBehaviour
 
     private void TeleportFallback()
     {
-        Debug.Log("[Frame " + Time.frameCount + "] Teleport fallback");
+        //Debug.Log("[Frame " + Time.frameCount + "] Teleport fallback");
 
         if (playerRef.predictedWall.wallNormal.sqrMagnitude > 0.01)
         {

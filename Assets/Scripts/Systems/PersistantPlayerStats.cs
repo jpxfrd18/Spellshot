@@ -5,7 +5,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-1000)]
 public class PersistantPlayerStats : MonoBehaviour
 {
-    [field: SerializeField] public float sensitivity { get; private set; }
+    public float sensitivity { get; private set; } = 0.2f;
     public float maxSpeedGround { get; private set; } = 6f;
     public float maxSpeedAir { get; private set; } = 20f;
     public float launchSpeed { get; private set; } = 30f;
@@ -30,7 +30,7 @@ public class PersistantPlayerStats : MonoBehaviour
     [field: SerializeField] public int latestLevelUnlocked { get; private set; } = 1;
     [SerializeField] private List<SpellType> unlockedSpellsInspector = new List<SpellType>();
     public HashSet<SpellType> unlockedSpells { get; private set; }
-    [field: SerializeField] public SpellType[] spells { get; private set; } = new SpellType[4];
+    public SpellType[] spells { get; private set; } = new SpellType[4];
     public string[] bindingNames { get; private set; }
     public string[] controllerBindingNames { get; private set; }
 
