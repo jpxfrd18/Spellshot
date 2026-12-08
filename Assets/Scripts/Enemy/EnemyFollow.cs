@@ -104,6 +104,7 @@ public class EnemyFollow : MonoBehaviour
     {
         if (player)
         {
+            enableRotation = true;
             Vector3 playerHorizontal = new Vector3(player.transform.position.x, root.position.y, player.transform.position.z);
             Rotate(playerHorizontal);
 
@@ -111,9 +112,10 @@ public class EnemyFollow : MonoBehaviour
             Vector3 closest = collider.ClosestPoint(root.position);
             float distance = Vector3.Distance(root.position, closest);
 
-            if (!attack.isAttacking && distance <= idealDistance)
+            if (!attack.isAttacking && distance <= idealDistance && CheckLineOfSight())
             {
                 attack.Attack();
+                defensive = false;
             }
         }
     }
