@@ -290,7 +290,6 @@ public class PauseController : MonoBehaviour
             OnRestart();
         }
 
-
         if (gamepad && Gamepad.current == null)
         {
             gamepad = false;
@@ -866,6 +865,15 @@ public class PauseController : MonoBehaviour
     private void OnManaChanged(int newMana)
     {
         manaContainer.style.paddingRight = 4 * (playerStatsController.persistant.maxMana - newMana);
+
+        if (newMana <= 0)
+        {
+            damageRoot.style.opacity = damageOpacity / 2;
+        }
+        else
+        {
+            damageRoot.style.opacity = 0f;
+        }
     }
 
     private void OnUpdateObjective(string newObjective)
@@ -1005,11 +1013,26 @@ public class PauseController : MonoBehaviour
         while (timer < damageFadeOut)
         {
             timer += Time.deltaTime;
-            damageRoot.style.opacity = Mathf.Lerp(damageOpacity, 0f, timer / damageFadeOut);
+            if (PlayerStats.Instance.mana <= 0)
+            {
+                damageRoot.style.opacity = Mathf.Lerp(damageOpacity, damageOpacity / 2, timer / damageFadeOut);
+            }
+            else
+            {
+                damageRoot.style.opacity = Mathf.Lerp(damageOpacity, 0f, timer / damageFadeOut);
+            }
             yield return null;
         }
 
-        damageRoot.style.opacity = 0f;
+        if (PlayerStats.Instance.mana <= 0)
+        {
+            damageRoot.style.opacity = damageOpacity / 2;
+        }
+        else
+        {
+            damageRoot.style.opacity = 0f;
+        }
+
         damageActive = false;
     }
 }

@@ -12,7 +12,7 @@ public class Killzone : MonoBehaviour
         if (other.gameObject.layer == LayerMask.NameToLayer("Player") && !triggered)
         {
             player = other.attachedRigidbody.gameObject.GetComponent<Player>();
-            if (player && player.lastGrounded.sqrMagnitude > 0.01 && PlayerStats.Instance.DecreaseMana(20))
+            if (player && player.lastGrounded.sqrMagnitude > 0.01 && PlayerStats.Instance.DecreaseMana(20) == 0)
             {
                 player.Motor.Teleport(player.lastGrounded);
                 player.Motor.SetVelocity(Vector3.zero);

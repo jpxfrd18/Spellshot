@@ -31,13 +31,11 @@ public class Teleport : SpellModule
                 return;
             }
 
-            if (!player.Stats.DecreaseMana(manaCost))
+            int spillover = player.Stats.DecreaseMana(manaCost);
+
+            if (player.Stats.DecreaseHealth(2 * spillover))
             {
-                if (player.Stats.DecreaseHealth(2 * manaCost))
-                {
-                    Debug.Log("Player died");
-                    return;
-                }
+                return;
             }
 
             player.Motor.Teleport(enemy.enemyTransform.position);

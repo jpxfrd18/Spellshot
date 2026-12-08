@@ -5,12 +5,11 @@ public class ForceLance : ProjectileSpell
 {
     public override void Cast(Player player)
     {
-        if (!player.Stats.DecreaseMana(manaCost))
+        int spillover = player.Stats.DecreaseMana(manaCost);
+
+        if (player.Stats.DecreaseHealth(2 * spillover))
         {
-            if (player.Stats.DecreaseHealth(2 * manaCost))
-            {
-                return;
-            }
+            return;
         }
 
         GameObject projectile = Instantiate(projectilePrefab, player.AimSource, Quaternion.LookRotation(player.AimForward) * Quaternion.Euler(90, 0, 0));

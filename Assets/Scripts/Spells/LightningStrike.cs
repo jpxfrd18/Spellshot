@@ -16,14 +16,13 @@ public class LightningStrike : SpellModule
 
     public override void Cast(Player player)
     {
-        if (Physics.Raycast(player.AimSource, player.AimForward, out RaycastHit hit, 100f, mask))
+        if (Physics.Raycast(player.AimSource, player.AimForward, out RaycastHit hit, range, mask))
         {
-            if (!player.Stats.DecreaseMana(manaCost))
+            int spillover = player.Stats.DecreaseMana(manaCost);
+
+            if (player.Stats.DecreaseHealth(2 * spillover))
             {
-                if (player.Stats.DecreaseHealth(2 * manaCost))
-                {
-                    return;
-                }
+                return;
             }
 
             Vector3 toPlayer = player.transform.position - hit.point;

@@ -28,13 +28,11 @@ public class Gust : SpellModule
 
     public override void Cast(Player player)
     {
+        int spillover = player.Stats.DecreaseMana(manaCost);
 
-        if (!player.Stats.DecreaseMana(currentManaCost))
+        if (player.Stats.DecreaseHealth(2 * spillover))
         {
-            if (player.Stats.DecreaseHealth(2 * currentManaCost))
-            {
-                return;
-            }
+            return;
         }
 
         currentManaCost += 1;

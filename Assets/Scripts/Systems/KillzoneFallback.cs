@@ -25,7 +25,7 @@ public class KillzoneFallback : MonoBehaviour
 
         if (!triggered && killTimer >= 15f)
         {
-            if (playerRef.checkGround.lastGroundedPosition.sqrMagnitude > 0.01 && PlayerStats.Instance.DecreaseMana(20))
+            if (playerRef.checkGround.lastGroundedPosition.sqrMagnitude > 0.01 && PlayerStats.Instance.DecreaseMana(20) == 0)
             {
                 playerRef.playerMotor.Teleport(playerRef.checkGround.lastGroundedPosition);
                 playerRef.playerMotor.SetVelocity(Vector3.zero);

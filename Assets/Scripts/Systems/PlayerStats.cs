@@ -42,10 +42,11 @@ public class PlayerStats : MonoBehaviour
     /// <returns>Returns true if damage kills the player</returns>
     public bool DecreaseHealth(int amount)
     {
-        if (invincible)
+        if (invincible || amount <= 0)
         {
             return false;
         }
+        
         health -= amount;
 
         if (health <= 0)
@@ -63,33 +64,19 @@ public class PlayerStats : MonoBehaviour
         this.invincible = invincible;
     }
 
-    public void IncreaseHealth(int amount)
+    /// <returns>Returns amount of mana still needed to cast the spell</returns>
+    public int DecreaseMana(int amount)
     {
-        if (health + amount > persistant.maxHealth)
-        {
-            health = persistant.maxHealth;
-        }
-        else
-        {
-            health += amount;
-        }
-
-        OnHealthChanged?.Invoke(health);
-    }
-
-
-    /// <returns>Returns true if mana was successfully reduced</returns>
-    public bool DecreaseMana(int amount)
-    {
-        if (mana < amount)
-        {
-            return false;
-        }
-
         mana -= amount;
+        int spillover = -mana;
+
+        if (mana < 0)
+        {
+            mana = 0;
+        }
 
         OnManaChanged?.Invoke(mana);
-        return true;
+        return spillover;
     }
 
     public void IncreaseMana(int amount)
