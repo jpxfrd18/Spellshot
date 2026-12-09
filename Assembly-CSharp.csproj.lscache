@@ -70,6 +70,7 @@ Assets/Scripts/
   EnemyHealth.cs
   EnemyHealthDisplay.cs
   EnemyRegen.cs
+  Hover.cs
   PeasantMove.cs
   RangedAttack.cs
  InputSystem/InputSystem_Actions.cs

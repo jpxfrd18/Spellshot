@@ -9,10 +9,11 @@ public class MagicMissileController : MonoBehaviour
     private float initialSpeed;
 
     [SerializeField] private float turnRate;
-    [SerializeField] private float minSpeed;
+    [SerializeField] private float minSpeedPercentage;
     [SerializeField] private int damage;
     [SerializeField] private ParticleSystem trail;
     [SerializeField] private GameObject hitEffectPrefab;
+    [SerializeField] private bool enemyVariant = false;
 
     private void Awake()
     {
@@ -39,7 +40,7 @@ public class MagicMissileController : MonoBehaviour
 
             rb.linearVelocity = rb.linearVelocity.normalized * initialSpeed;
             float velocityFactor = Mathf.Pow(1f - (angle / 180f), 3);
-            rb.linearVelocity *= Mathf.Max(minSpeed, velocityFactor);
+            rb.linearVelocity *= Mathf.Max(minSpeedPercentage, velocityFactor);
 
         }
     }
@@ -51,7 +52,15 @@ public class MagicMissileController : MonoBehaviour
             return;
         }
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Enemy"))
+        if (enemyVariant)
+        {
+            if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
+            {
+                PlayerStats.Instance.DecreaseHealth(damage);
+                hit = true;
+            }
+        }
+        else if (collision.gameObject.layer == LayerMask.NameToLayer("Enemy"))
         {
             EnemyHealth enemyHealth = collision.gameObject.GetComponent<EnemyHealth>();
 
@@ -83,7 +92,12 @@ public class MagicMissileController : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.layer != LayerMask.NameToLayer("EnemyHoming"))
+        if (enemyVariant && other.gameObject.layer != LayerMask.NameToLayer("PlayerHoming"))
+        {
+            return;
+        }
+
+        if (!enemyVariant && other.gameObject.layer != LayerMask.NameToLayer("EnemyHoming"))
         {
             return;
         }

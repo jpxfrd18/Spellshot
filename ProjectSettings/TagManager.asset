@@ -32,7 +32,7 @@ TagManager:
   - PlayerTrigger
   - EnemyWall
   - NavMeshIgnore
-  - 
+  - PlayerHoming
   - 
   - 
   - 

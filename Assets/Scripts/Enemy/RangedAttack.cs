@@ -13,6 +13,7 @@ public class RangedAttack : MonoBehaviour
     [SerializeField] private float turnSpeed;
     [SerializeField] private GameObject projectile;
     [SerializeField] private float speed;
+    [SerializeField] private bool needsProjectileRotation = true;
     private bool aggro = false;
     private bool interest = false;
     private GameObject player = null;
@@ -154,7 +155,13 @@ public class RangedAttack : MonoBehaviour
     public void Fire()
     {
         Vector3 direction = player.transform.position - projectileSpawn.position;
-        Quaternion rot = Quaternion.LookRotation(direction) * Quaternion.Euler(90, 0, 0);
+        Quaternion rot = Quaternion.LookRotation(direction);
+
+        if (needsProjectileRotation)
+        {
+            rot *= Quaternion.Euler(90, 0, 0);
+        }
+
         GameObject arrow = Instantiate(projectile, projectileSpawn.transform.position, rot);
         SceneManager.MoveGameObjectToScene(arrow, gameObject.scene);
         arrow.GetComponent<Rigidbody>().linearVelocity = direction.normalized * speed;
