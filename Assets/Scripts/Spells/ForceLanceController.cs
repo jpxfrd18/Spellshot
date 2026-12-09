@@ -20,7 +20,6 @@ public class ForceLanceController : MonoBehaviour
 
             if (hitEnemies.Contains(other.attachedRigidbody))
             {
-                Debug.Log("Already hit: " + other.attachedRigidbody.name);
                 return;
             }
 

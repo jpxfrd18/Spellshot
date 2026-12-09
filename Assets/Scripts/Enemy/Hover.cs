@@ -14,7 +14,7 @@ public class Hover : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        float newY = originalY + Mathf.Cos(Time.time * (2f * Mathf.PI / hoverPeriod)) * -hoverHeight;
+        float newY = originalY + Mathf.Sin(Time.time * (2f * Mathf.PI / hoverPeriod)) * hoverHeight;
         transform.position = new Vector3(transform.position.x, newY, transform.position.z);
     }
 }
