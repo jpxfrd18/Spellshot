@@ -13,7 +13,6 @@ public class EnemyFollow : MonoBehaviour
     [SerializeField] private Transform eye;
     [SerializeField] private float deaggroDelay;
     [SerializeField] private float interestDelay;
-    [SerializeField] private float deaggroFallback;
     [SerializeField] private bool relentless;
     private float deaggroTimer = 0f;
     private float interestTimer = 0f;
@@ -221,12 +220,6 @@ public class EnemyFollow : MonoBehaviour
             {
                 EnableRotation();   // Failsafe in case rotation was never re-enabled when it should have
             }
-        }
-
-        //Failsafe to ensure enemy can always deaggro
-        if ((player.transform.position - root.position).magnitude > deaggroFallback)
-        {
-            LeaveAggro();
         }
 
         if (!agent.updateRotation)
