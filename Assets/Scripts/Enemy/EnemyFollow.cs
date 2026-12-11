@@ -29,7 +29,7 @@ public class EnemyFollow : MonoBehaviour
         turnSpeed = agent.angularSpeed * Mathf.Deg2Rad;
         attack = GetComponentInParent<EnemyAttack>();
         health = GetComponentInParent<EnemyHealth>();
-        layer = LayerMask.GetMask("Ground", "Player", "EnemyWall");
+        layer = LayerMask.GetMask("Ground", "Player", "EnemyWall", "Enemy");
 
         if (defensive)
         {

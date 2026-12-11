@@ -27,7 +27,7 @@ public class RangedAttack : MonoBehaviour
     private void Awake()
     {
         attack = GetComponentInParent<EnemyAttack>();
-        layer = LayerMask.GetMask("Ground", "Player", "EnemyWall");
+        layer = LayerMask.GetMask("Ground", "Player", "EnemyWall", "Enemy");
     }
 
 
