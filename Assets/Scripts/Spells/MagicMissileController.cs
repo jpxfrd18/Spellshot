@@ -112,14 +112,16 @@ public class MagicMissileController : MonoBehaviour
             }
 
             enemy = other.gameObject;
+            initialSpeed = rb.linearVelocity.magnitude;
 
             DestroyAfterTime destroyAfterTime = GetComponent<DestroyAfterTime>();
             if (destroyAfterTime)
             {
-                destroyAfterTime.AddTime(3f);
+                if (!enemyVariant)
+                {
+                    destroyAfterTime.AddTime(3f);
+                }
             }
-
-            initialSpeed = rb.linearVelocity.magnitude;
         }
     }
 }
