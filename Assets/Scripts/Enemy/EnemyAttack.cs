@@ -16,14 +16,14 @@ public class EnemyAttack : MonoBehaviour
             name = attackName;
         }
 
-        if (string.IsNullOrWhiteSpace(attackName))
+        if (string.IsNullOrWhiteSpace(name))
         {
             Debug.LogWarning($"{gameObject.name} No attack name specified. Falling back to 'Attack'");
             animator.SetTrigger("Attack");
         }
         else
         {
-            animator.SetTrigger(attackName);
+            animator.SetTrigger(name);
         }
     }
 

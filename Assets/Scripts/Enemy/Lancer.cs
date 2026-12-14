@@ -25,6 +25,7 @@ public class Lancer : MonoBehaviour
     [SerializeField] private int thrustDamage;
     [SerializeField] private int chargeDamage;
     private float interestTimer = 0f;
+    private Vector3 velocity = Vector3.zero;
     private float deaggroTimer = 0f;
     private GameObject player = null;
     private LancerState currentState = LancerState.Idle;
@@ -36,6 +37,15 @@ public class Lancer : MonoBehaviour
         layer = LayerMask.GetMask("Ground", "Player", "EnemyWall", "Enemy");
         damageController.OnDamageDealt += HandleHit;
     }
+
+    private void FixedUpdate()
+    {
+        if (velocity.sqrMagnitude > 0.0001)
+        {
+            rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
+        }
+    }
+
 
     private void Update()
     {
@@ -52,6 +62,7 @@ public class Lancer : MonoBehaviour
                 if (player == null)
                 {
                     currentState = LancerState.Idle;
+                    Debug.Log("Interest to idle because no player");
                     break;
                 }
 
@@ -65,6 +76,7 @@ public class Lancer : MonoBehaviour
                     if (deaggroTimer <= 0f)
                     {
                         currentState = LancerState.Idle;
+                        Debug.Log("Interest to idle because deaggro");
                     }
                 }
 
@@ -77,12 +89,14 @@ public class Lancer : MonoBehaviour
                         if (Vector3.Distance(playerHorizontal, root.position) < attackRange)
                         {
                             currentState = LancerState.Attacking;
+                            Debug.Log("Interest to attack");
                             enemyAttack.Attack();
                             damageController.modifyDamage(thrustDamage);
                         }
                         else
                         {
                             currentState = LancerState.Takeoff;
+                            Debug.Log("Interest to takeoff");
                             enemyAttack.Attack("Takeoff");
                             damageController.modifyDamage(chargeDamage);
                         }
@@ -93,6 +107,7 @@ public class Lancer : MonoBehaviour
                 if (player == null)
                 {
                     currentState = LancerState.Idle;
+                    Debug.Log("Attack to idle because no player");
                     break;
                 }
 
@@ -106,7 +121,7 @@ public class Lancer : MonoBehaviour
 
                 float distance = Vector3.Distance(playerHorizontal, root.position);
 
-                if (distance < attackRange)
+                if (distance <= attackRange)
                 {
                     enemyAttack.Attack();
                     damageController.modifyDamage(thrustDamage);
@@ -114,18 +129,21 @@ public class Lancer : MonoBehaviour
                 else if (distance > attackRange && CheckLineOfSight())
                 {
                     currentState = LancerState.Takeoff;
+                    Debug.Log("Attack to takeoff");
                     enemyAttack.Attack("Takeoff");
                     damageController.modifyDamage(chargeDamage);
                 }
                 else
                 {
                     currentState = LancerState.Idle;
+                    Debug.Log("Attack to idle because far away and no LOS");
                 }
                 break;
             case LancerState.Takeoff:
                 if (player == null)
                 {
                     currentState = LancerState.Idle;
+                    Debug.Log("Takeoff to Idle because no player");
                     enemyAttack.Attack("Emergency");
                     break;
                 }
@@ -138,38 +156,36 @@ public class Lancer : MonoBehaviour
                 else
                 {
                     currentState = LancerState.Flying;
+                    Debug.Log("Takeoff to flying");
+                    velocity = eye.forward * flightSpeed;
                 }
                 break;
             case LancerState.Flying:
                 if (player == null)
                 {
-                    currentState = LancerState.Landing;
-                    enemyAttack.Attack("Landing");
-                    rb.linearVelocity = Vector3.zero;
+                    Land();
+                    Debug.Log("Flying to Landing because no player");
                     break;
                 }
 
                 if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 7f, layer))
                 {
-                    currentState = LancerState.Landing;
-                    enemyAttack.Attack("Landing");
-                    rb.linearVelocity = Vector3.zero;
-                }
-                else
-                {
-                    rb.linearVelocity = eye.forward * flightSpeed;
+                    Land();
+                    Debug.Log("Flying to landing because raycast");
                 }
                 break;
             case LancerState.Landing:
                 if (player == null)
                 {
                     currentState = LancerState.Idle;
+                    Debug.Log("Landing to idle because no player");
                     break;
                 }
 
                 if (!enemyAttack.isAttacking)
                 {
                     currentState = LancerState.Interest;
+                    Debug.Log("Landing to interest");
                 }
                 break;
         }
@@ -179,9 +195,8 @@ public class Lancer : MonoBehaviour
     {
         if (currentState == LancerState.Flying)
         {
-            currentState = LancerState.Landing;
-            enemyAttack.Attack("Landing");
-            rb.linearVelocity = Vector3.zero;
+            Land();
+            Debug.Log("Flying to landing because collision");
         }
     }
 
@@ -189,6 +204,7 @@ public class Lancer : MonoBehaviour
     {
         if (other.gameObject.layer == LayerMask.NameToLayer("Player") && currentState == LancerState.Idle)
         {
+            Debug.Log("Idle to Interest");
             currentState = LancerState.Interest;
             player = other.attachedRigidbody.gameObject;
             deaggroTimer = 0f;
@@ -235,9 +251,15 @@ public class Lancer : MonoBehaviour
     {
         if (currentState == LancerState.Flying)
         {
-            currentState = LancerState.Landing;
-            enemyAttack.Attack("Landing");
-            rb.linearVelocity = Vector3.zero;
+            Land();
+            Debug.Log("Flying to landing because damage");
         }
+    }
+
+    private void Land()
+    {
+        currentState = LancerState.Landing;
+        enemyAttack.Attack("Land");
+        velocity = Vector3.zero;
     }
 }
