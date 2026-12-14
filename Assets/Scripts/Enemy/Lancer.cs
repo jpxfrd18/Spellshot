@@ -1,0 +1,243 @@
+using UnityEngine;
+
+public class Lancer : MonoBehaviour
+{
+    enum LancerState
+    {
+        Idle,
+        Interest,
+        Attacking,
+        Takeoff,
+        Flying,
+        Landing
+    }
+
+    [SerializeField] private EnemyAttack enemyAttack;
+    [SerializeField] private EnemyDamageController damageController;
+    [SerializeField] private Transform eye;
+    [SerializeField] private Transform root;
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private float flightSpeed;
+    [SerializeField] private float turnSpeed;
+    [SerializeField] private float interestDelay;
+    [SerializeField] private float deaggroDelay;
+    [SerializeField] private float attackRange;
+    [SerializeField] private int thrustDamage;
+    [SerializeField] private int chargeDamage;
+    private float interestTimer = 0f;
+    private float deaggroTimer = 0f;
+    private GameObject player = null;
+    private LancerState currentState = LancerState.Idle;
+    private Vector3 playerHorizontal;
+    private int layer;
+
+    private void Awake()
+    {
+        layer = LayerMask.GetMask("Ground", "Player", "EnemyWall", "Enemy");
+        damageController.OnDamageDealt += HandleHit;
+    }
+
+    private void Update()
+    {
+        if (RespawnManager.Instance.IsPlayerDead || PauseController.Instance.isPaused)
+        {
+            return;
+        }
+
+        switch (currentState)
+        {
+            case LancerState.Idle:
+                break;
+            case LancerState.Interest:
+                if (player == null)
+                {
+                    currentState = LancerState.Idle;
+                    break;
+                }
+
+                playerHorizontal = new Vector3(player.transform.position.x, root.transform.position.y, player.transform.position.z);
+                Rotate(playerHorizontal);
+
+                if (deaggroTimer > 0f)
+                {
+                    deaggroTimer -= Time.deltaTime;
+
+                    if (deaggroTimer <= 0f)
+                    {
+                        currentState = LancerState.Idle;
+                    }
+                }
+
+                interestTimer -= Time.deltaTime;
+                if (interestTimer < 0f)
+                {
+                    interestTimer = interestDelay;
+                    if (CheckLineOfSight())
+                    {
+                        if (Vector3.Distance(playerHorizontal, root.position) < attackRange)
+                        {
+                            currentState = LancerState.Attacking;
+                            enemyAttack.Attack();
+                            damageController.modifyDamage(thrustDamage);
+                        }
+                        else
+                        {
+                            currentState = LancerState.Takeoff;
+                            enemyAttack.Attack("Takeoff");
+                            damageController.modifyDamage(chargeDamage);
+                        }
+                    }
+                }
+                break;
+            case LancerState.Attacking:
+                if (player == null)
+                {
+                    currentState = LancerState.Idle;
+                    break;
+                }
+
+                if (enemyAttack.isAttacking)
+                {
+                    break;
+                }
+
+                playerHorizontal = new Vector3(player.transform.position.x, root.transform.position.y, player.transform.position.z);
+                Rotate(playerHorizontal);
+
+                float distance = Vector3.Distance(playerHorizontal, root.position);
+
+                if (distance < attackRange)
+                {
+                    enemyAttack.Attack();
+                    damageController.modifyDamage(thrustDamage);
+                }
+                else if (distance > attackRange && CheckLineOfSight())
+                {
+                    currentState = LancerState.Takeoff;
+                    enemyAttack.Attack("Takeoff");
+                    damageController.modifyDamage(chargeDamage);
+                }
+                else
+                {
+                    currentState = LancerState.Idle;
+                }
+                break;
+            case LancerState.Takeoff:
+                if (player == null)
+                {
+                    currentState = LancerState.Idle;
+                    enemyAttack.Attack("Emergency");
+                    break;
+                }
+
+                if (enemyAttack.isAttacking)
+                {
+                    playerHorizontal = new Vector3(player.transform.position.x, root.transform.position.y, player.transform.position.z);
+                    Rotate(playerHorizontal);
+                }
+                else
+                {
+                    currentState = LancerState.Flying;
+                }
+                break;
+            case LancerState.Flying:
+                if (player == null)
+                {
+                    currentState = LancerState.Landing;
+                    enemyAttack.Attack("Landing");
+                    rb.linearVelocity = Vector3.zero;
+                    break;
+                }
+
+                if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 7f, layer))
+                {
+                    currentState = LancerState.Landing;
+                    enemyAttack.Attack("Landing");
+                    rb.linearVelocity = Vector3.zero;
+                }
+                else
+                {
+                    rb.linearVelocity = eye.forward * flightSpeed;
+                }
+                break;
+            case LancerState.Landing:
+                if (player == null)
+                {
+                    currentState = LancerState.Idle;
+                    break;
+                }
+
+                if (!enemyAttack.isAttacking)
+                {
+                    currentState = LancerState.Interest;
+                }
+                break;
+        }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (currentState == LancerState.Flying)
+        {
+            currentState = LancerState.Landing;
+            enemyAttack.Attack("Landing");
+            rb.linearVelocity = Vector3.zero;
+        }
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        if (other.gameObject.layer == LayerMask.NameToLayer("Player") && currentState == LancerState.Idle)
+        {
+            currentState = LancerState.Interest;
+            player = other.attachedRigidbody.gameObject;
+            deaggroTimer = 0f;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        {
+            if (deaggroTimer <= 0f)
+            {
+                deaggroTimer = deaggroDelay;
+            }
+        }
+    }
+
+    private bool CheckLineOfSight()
+    {
+        Vector3 direction = (player.transform.position - eye.transform.position).normalized;
+
+        if (Physics.Raycast(eye.transform.position, direction, out RaycastHit hit, 100f, layer))
+        {
+            return hit.collider.gameObject.layer == LayerMask.NameToLayer("Player");
+        }
+
+        return false;
+    }
+
+    private void Rotate(Vector3 playerHorizontal)
+    {
+        Vector3 desiredDirection = (playerHorizontal - root.position).normalized;
+
+        Vector3 newDirection = Vector3.RotateTowards(root.forward,
+                                                     desiredDirection,
+                                                     turnSpeed * Time.deltaTime,
+                                                     0f);
+        newDirection.Normalize();
+
+        root.rotation = Quaternion.LookRotation(newDirection);
+    }
+
+    private void HandleHit()
+    {
+        if (currentState == LancerState.Flying)
+        {
+            currentState = LancerState.Landing;
+            enemyAttack.Attack("Landing");
+            rb.linearVelocity = Vector3.zero;
+        }
+    }
+}
