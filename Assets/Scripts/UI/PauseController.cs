@@ -969,7 +969,7 @@ public class PauseController : MonoBehaviour
     private IEnumerator SecretRoutine(float fadeIn, float hold, float fadeOut)
     {
         float timer = 0f;
-        objectiveLabel.style.display = DisplayStyle.None;
+        objectiveLabel.style.opacity = 0;
 
         while (timer < fadeIn)
         {
@@ -997,7 +997,7 @@ public class PauseController : MonoBehaviour
             yield return null;
         }
 
-        objectiveLabel.style.display = DisplayStyle.Flex;
+        objectiveLabel.style.opacity = 100;
     }
 
     private IEnumerator DamageRoutine()
