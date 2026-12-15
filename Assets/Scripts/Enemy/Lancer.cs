@@ -24,6 +24,7 @@ public class Lancer : MonoBehaviour
     [SerializeField] private float attackRange;
     [SerializeField] private int thrustDamage;
     [SerializeField] private int chargeDamage;
+    [SerializeField] private float overshoot;
     private float interestTimer = 0f;
     private Vector3 velocity = Vector3.zero;
     private float deaggroTimer = 0f;
@@ -159,6 +160,12 @@ public class Lancer : MonoBehaviour
                 }
 
                 if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 7f, layer))
+                {
+                    Land();
+                }
+
+                playerHorizontal = new Vector3(player.transform.position.x, root.transform.position.y, player.transform.position.z);
+                if (Vector3.Dot(velocity.normalized, (playerHorizontal - root.position).normalized) < 0 && Vector3.Project(playerHorizontal - root.position, velocity).magnitude > overshoot)
                 {
                     Land();
                 }
